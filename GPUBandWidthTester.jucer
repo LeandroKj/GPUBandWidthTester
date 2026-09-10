@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<JUCERPROJECT id="oX4iIV" name="GPUBandWidthTester" projectType="guiapp" useAppConfig="0"
+              addUsingNamespaceToJuceHeader="1" jucerFormatVersion="1">
+  <MAINGROUP id="D4Gucf" name="GPUBandWidthTester">
+    <GROUP id="{A9211315-760C-714C-1A4E-93B7653898D7}" name="Source">
+      <FILE id="nv2tL6" name="Main.cpp" compile="1" resource="0" file="Source/Main.cpp"/>
+      <FILE id="HiRXMn" name="BandwidthComputer.h" compile="0" resource="0"
+            file="Source/BandwidthComputer.h"/>
+      <FILE id="VcNWhY" name="BandwidthComputer.cpp" compile="1" resource="0"
+            file="Source/BandwidthComputer.cpp"/>
+    </GROUP>
+  </MAINGROUP>
+  <MODULES>
+    <MODULE id="juce_audio_basics" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_core" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_data_structures" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_events" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_graphics" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_gui_basics" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_gui_extra" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+    <MODULE id="juce_opengl" showAllCode="1" useLocalCopy="0" useGlobalPath="1"/>
+  </MODULES>
+  <JUCEOPTIONS JUCE_STRICT_REFCOUNTEDPOINTER="1"/>
+  <EXPORTFORMATS>
+    <VS2026 targetFolder="Builds/VisualStudio2026">
+      <CONFIGURATIONS>
+        <CONFIGURATION isDebug="1" name="Debug" targetName="GPUBandWidthTester"/>
+        <CONFIGURATION isDebug="0" name="Release" targetName="GPUBandWidthTester"/>
+      </CONFIGURATIONS>
+      <MODULEPATHS>
+        <MODULEPATH id="juce_core" path="C:/ProgramData/JUCE/modules"/>
+        <MODULEPATH id="juce_data_structures" path="C:/ProgramData/JUCE/modules"/>
+        <MODULEPATH id="juce_events" path="C:/ProgramData/JUCE/modules"/>
+        <MODULEPATH id="juce_graphics" path="C:/ProgramData/JUCE/modules"/>
+        <MODULEPATH id="juce_gui_basics" path="C:/ProgramData/JUCE/modules"/>
+        <MODULEPATH id="juce_gui_extra" path="C:/ProgramData/JUCE/modules"/>
+        <MODULEPATH id="juce_opengl" path="C:/ProgramData/JUCE/modules"/>
+        <MODULEPATH id="juce_audio_basics" path="C:/ProgramData/JUCE/modules"/>
+      </MODULEPATHS>
+    </VS2026>
+  </EXPORTFORMATS>
+</JUCERPROJECT>
