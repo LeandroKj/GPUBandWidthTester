@@ -1,6 +1,22 @@
 #include <JuceHeader.h>
 #include "BandwidthComputer.h"
 
+//TODO
+//  Parametri hard-coded
+//  Allocare meglio la memoria
+//  Creare barriera opengl tra le varie call
+//  Eseguire su diverse GPU
+//  Mettere risultati in un unico file json
+//      -Dati sistema generali
+//      -GPU n1
+//          -Dati della gpu n1
+//          -risultati nella gpu n1
+//      -Altre GPU
+//
+//
+//
+//
+
 //==============================================================================
 class GPUBandWidthTesterApplication  : public juce::JUCEApplication
 {
