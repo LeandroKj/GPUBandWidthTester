@@ -2,12 +2,7 @@
 
 #include <JuceHeader.h>
 
-
 //==============================================================================
-/*
-    This component lives inside our window, and this is where you should put all
-    your controls and content.
-*/
 class BandwidthComputer  : public juce::OpenGLAppComponent
 {
 public:
@@ -29,6 +24,7 @@ public:
 
     Array<unsigned long long> results;
     unsigned int getNumBlocksizes();
+    bool running = true;
 
 private:
     //==============================================================================
@@ -41,11 +37,15 @@ private:
     unsigned int NUM_BLOCKSIZES         = 0;
     unsigned int NUM_TESTS              = 0;
 
-    unsigned int timerId = 0;
-    unsigned int SSBOId = 0;
+    unsigned int timer = 0;
+    unsigned int ssbo = 0;
+
+    unsigned int trivialShader = 0;
 
     void generateRandomData();
     void executeTest();
+
+    void createShader();
 
     Random generator;
 

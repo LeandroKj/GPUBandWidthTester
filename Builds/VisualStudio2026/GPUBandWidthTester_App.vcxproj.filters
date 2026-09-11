@@ -5144,6 +5144,9 @@
     </ClInclude>
   </ItemGroup>
   <ItemGroup>
+    <None Include="..\..\Source\trivial.comp">
+      <Filter>GPUBandWidthTester\Source</Filter>
+    </None>
     <None Include="C:\ProgramData\JUCE\modules\juce_core\native\java\README.txt">
       <Filter>JUCE Modules\juce_core\native\java</Filter>
     </None>

@@ -4,6 +4,7 @@
               addUsingNamespaceToJuceHeader="1" jucerFormatVersion="1">
   <MAINGROUP id="D4Gucf" name="GPUBandWidthTester">
     <GROUP id="{A9211315-760C-714C-1A4E-93B7653898D7}" name="Source">
+      <FILE id="hJrb5w" name="trivial.comp" compile="1" resource="0" file="Source/trivial.comp"/>
       <FILE id="nv2tL6" name="Main.cpp" compile="1" resource="0" file="Source/Main.cpp"/>
       <FILE id="HiRXMn" name="BandwidthComputer.h" compile="0" resource="0"
             file="Source/BandwidthComputer.h"/>

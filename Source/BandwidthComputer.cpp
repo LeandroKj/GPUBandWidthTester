@@ -1,5 +1,10 @@
 #include "BandwidthComputer.h"
 
+#include <iostream>
+#include <fstream>
+#include <string>
+#include <sstream>
+
 //==============================================================================
 BandwidthComputer::BandwidthComputer(unsigned int minExp, unsigned int maxExp, unsigned int numTests)
     : MIN_TEST_BLOCKSIZE_EXP(minExp)
@@ -10,7 +15,7 @@ BandwidthComputer::BandwidthComputer(unsigned int minExp, unsigned int maxExp, u
     MAX_TEST_BLOCKSIZE = 1 << MAX_TEST_BLOCKSIZE_EXP;
     NUM_BLOCKSIZES = MAX_TEST_BLOCKSIZE / MIN_TEST_BLOCKSIZE;
 
-    setSize (800, 600);
+    setSize (50, 50);
 }
 
 BandwidthComputer::~BandwidthComputer()
@@ -27,19 +32,27 @@ void BandwidthComputer::initialise()
 
     testData.setSize(1, MAX_TEST_BLOCKSIZE);
     results.resize(NUM_BLOCKSIZES * NUM_TESTS);
+
     generateRandomData();
 
-    gl::glGenQueries(1, &timerId);
+    gl::glGenQueries(1, &timer);
 
-    gl::glGenBuffers(1, &SSBOId);
-    gl::glBindBuffer(gl::GL_SHADER_STORAGE_BUFFER, SSBOId);
+    gl::glGenBuffers(1, &ssbo);
+    gl::glBindBuffer(gl::GL_SHADER_STORAGE_BUFFER, ssbo);
     gl::glBufferData(gl::GL_SHADER_STORAGE_BUFFER, sizeof(float) * MAX_TEST_BLOCKSIZE, nullptr, gl::GL_DYNAMIC_DRAW);
+
+    createShader();
+
+    OpenGLContext::getCurrentContext()->setSwapInterval(0);
+
 }
 
 void BandwidthComputer::shutdown()
 {
-    gl::glDeleteQueries(1, &timerId);
-    gl::glDeleteBuffers(1, &SSBOId);
+    gl::glDeleteQueries(1, &timer);
+    gl::glDeleteBuffers(1, &ssbo);
+
+    gl::glDeleteProgram(trivialShader);
 
     testData.setSize(0, 0);
     results.clear();
@@ -49,7 +62,9 @@ void BandwidthComputer::shutdown()
 void BandwidthComputer::render()
 {
 
-    if (currentIteration < NUM_TESTS && currentCoeff <= NUM_BLOCKSIZES)
+    running = currentIteration < NUM_TESTS && currentCoeff <= NUM_BLOCKSIZES;
+
+    if (running)
     {
         executeTest();
         float blue = (float)(((currentCoeff - 1) * NUM_TESTS + currentIteration)) / (float)(NUM_TESTS * NUM_BLOCKSIZES);
@@ -92,31 +107,30 @@ void BandwidthComputer::generateRandomData()
 void BandwidthComputer::executeTest()
 {
 
-    gl::glBindBuffer(gl::GL_SHADER_STORAGE_BUFFER, SSBOId);
+    gl::glBindBuffer(gl::GL_SHADER_STORAGE_BUFFER, ssbo);
     gl::glClearBufferData(gl::GL_SHADER_STORAGE_BUFFER, gl::GL_R32F, gl::GL_RED, gl::GL_FLOAT, nullptr);
+
+    gl::glUseProgram(trivialShader);
 
     unsigned int size = MIN_TEST_BLOCKSIZE * currentCoeff;
     unsigned int sizeInBytes = size * sizeof(float);
+    unsigned int numWorkGroups = jmax(size / 32, 1u);
 
     generator.setSeed(currentIteration);
     unsigned int idx = generator.nextInt(Range<int>(0, 1 + MAX_TEST_BLOCKSIZE - size));
 
-    /*idx = 0;
-    if (currentExp >= MAX_TEST_BLOCKSIZE_EXP)
-    {
-        sizeInBytes -= 1;
-    }*/
-
     void* ptr = (void*)(&testData.getReadPointer(0)[idx]);
 
     //Test effettivo
-    gl::glBeginQuery(gl::GL_TIME_ELAPSED, timerId);
+    gl::glFinish();
+    gl::glBeginQuery(gl::GL_TIME_ELAPSED, timer);
     gl::glBufferSubData(gl::GL_SHADER_STORAGE_BUFFER, 0, sizeInBytes, ptr);
+    gl::glDispatchCompute(numWorkGroups, 1, 1);
     gl::glEndQuery(gl::GL_TIME_ELAPSED);
 
     //Scrittura del risultato su un array
     unsigned long long* resPtr = &(results.getReference((currentCoeff - 1) * NUM_TESTS + currentIteration));
-    gl::glGetQueryObjectui64v(timerId, gl::GL_QUERY_RESULT, resPtr);
+    gl::glGetQueryObjectui64v(timer, gl::GL_QUERY_RESULT, resPtr);
 
     currentIteration++;
     if (currentIteration >= NUM_TESTS)
@@ -124,4 +138,35 @@ void BandwidthComputer::executeTest()
         currentIteration = 0;
         currentCoeff++;
     }
+}
+
+void BandwidthComputer::createShader()
+{
+    trivialShader = gl::glCreateProgram();
+    unsigned int sh = gl::glCreateShader(gl::GL_COMPUTE_SHADER);
+
+    char* src =
+        R"(
+            #version 430 core
+
+            layout(local_size_x = 32, local_size_y = 1, local_size_z = 1) in;
+
+            layout(binding = 0) buffer audio
+            {
+	            uint audioBuffer[];
+            };
+
+            void main()
+            {
+	            uint i = gl_GlobalInvocationID.x;
+
+	            audioBuffer[i] ^= 1;
+            }
+        )";
+
+    gl::glShaderSource(sh, 1, &src, nullptr);
+    gl::glCompileShader(sh);
+    gl::glAttachShader(trivialShader, sh);
+    gl::glLinkProgram(trivialShader);
+    gl::glDeleteShader(sh);
 }
