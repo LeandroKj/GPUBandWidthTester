@@ -2,7 +2,6 @@
 #include "BandwidthComputer.h"
 
 //TODO
-//  Parametri hard-coded
 //  Allocare meglio la memoria
 //  Creare barriera opengl tra le varie call
 //  Eseguire su diverse GPU
