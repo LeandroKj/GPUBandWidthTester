@@ -2,7 +2,6 @@
 #include "BandwidthComputer.h"
 
 //TODO
-//  Allocare meglio la memoria
 //  Creare barriera opengl tra le varie call
 //  Eseguire su diverse GPU
 //  Mettere risultati in un unico file json
