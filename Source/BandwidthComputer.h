@@ -27,7 +27,7 @@ public:
 
     String vendor, renderer;
 
-    AudioBuffer<double> results;
+    Array<unsigned long long> results;
     unsigned int getNumBlocksizes();
 
 private:

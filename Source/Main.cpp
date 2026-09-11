@@ -141,16 +141,14 @@ private:
 
     void fillCSVFile()
     {
-        auto results = (cmp->results).getArrayOfReadPointers();
-        unsigned long long nanos;
+        unsigned long long* results = (cmp->results).getRawDataPointer();
 
         for (int coeff = 1; coeff <= cmp->getNumBlocksizes(); coeff++)
         {
             csvFile.appendText(String((1 << arguments[0]) * coeff) + ";");
             for (int test = 0; test < arguments[2]; test++)
             {
-                memcpy((void*)&nanos, (void*)(&results[coeff - 1][test]), 8);
-                csvFile.appendText(String(nanos) + ";");
+                csvFile.appendText(String(results[(coeff - 1) * arguments[2] + test]) + ";");
             }
             csvFile.appendText("\n");
         }

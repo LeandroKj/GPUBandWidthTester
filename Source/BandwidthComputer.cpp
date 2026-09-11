@@ -26,7 +26,7 @@ void BandwidthComputer::initialise()
     renderer = String((char*)gl::glGetString(gl::GL_RENDERER));
 
     testData.setSize(1, MAX_TEST_BLOCKSIZE);
-    results.setSize(NUM_BLOCKSIZES, NUM_TESTS);
+    results.resize(NUM_BLOCKSIZES * NUM_TESTS);
     generateRandomData();
 
     gl::glGenQueries(1, &timerId);
@@ -42,7 +42,7 @@ void BandwidthComputer::shutdown()
     gl::glDeleteBuffers(1, &SSBOId);
 
     testData.setSize(0, 0);
-    results.setSize(0, 0);
+    results.clear();
 
 }
 
@@ -115,8 +115,7 @@ void BandwidthComputer::executeTest()
     gl::glEndQuery(gl::GL_TIME_ELAPSED);
 
     //Scrittura del risultato su un array
-    auto resultsData = results.getArrayOfWritePointers();
-    unsigned long long* resPtr = (unsigned long long*) &(resultsData[currentCoeff - 1][currentIteration]);
+    unsigned long long* resPtr = &(results.getReference((currentCoeff - 1) * NUM_TESTS + currentIteration));
     gl::glGetQueryObjectui64v(timerId, gl::GL_QUERY_RESULT, resPtr);
 
     currentIteration++;
