@@ -32,20 +32,15 @@ public:
     //==============================================================================
     void initialise (const juce::String& commandLine) override
     {
-        arguments = JUCEApplication::getCommandLineParameterArray();
+        auto s = JUCEApplication::getCommandLineParameterArray();
 
-        if (arguments[0].getIntValue() > arguments[1].getIntValue() || (arguments[2].getIntValue() <= 0))
-        {
-            shutdown();
-        }
+        checkArguments();
 
         mainWindow.reset (new MainWindow (getApplicationName(), arguments));
     }
 
     void shutdown() override
     {
-        // Add your application's shutdown code here..
-
         writeResults();
 
         mainWindow = nullptr; // (deletes our window)
@@ -74,7 +69,7 @@ public:
     class MainWindow    : public juce::DocumentWindow
     {
     public:
-        MainWindow (juce::String name, StringArray& args)
+        MainWindow (juce::String name, int* args)
             : DocumentWindow (name,
                               juce::Desktop::getInstance().getDefaultLookAndFeel()
                                                           .findColour (juce::ResizableWindow::backgroundColourId),
@@ -82,7 +77,7 @@ public:
         {
             setUsingNativeTitleBar (true);
 
-            setContentOwned (new BandwidthComputer(args[0].getIntValue(), args[1].getIntValue(), args[2].getIntValue()), true);
+            setContentOwned (new BandwidthComputer(args[0], args[1], args[2]), true);
 
             setVisible (true);
         }
@@ -95,19 +90,12 @@ public:
             JUCEApplication::getInstance()->systemRequestedQuit();
         }
 
-        /* Note: Be careful if you override any DocumentWindow methods - the base
-           class uses a lot of them, so by overriding you might break its functionality.
-           It's best to do all your work in your content component instead, but if
-           you really have to override any DocumentWindow methods, make sure your
-           subclass also calls the superclass's method.
-        */
-
     private:
         JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR (MainWindow)
     };
 
 protected:
-    StringArray arguments;
+    int arguments[3];
 
 private:
     std::unique_ptr<MainWindow> mainWindow;
@@ -159,8 +147,8 @@ private:
 
         for (int coeff = 1; coeff <= cmp->getNumBlocksizes(); coeff++)
         {
-            csvFile.appendText(String((1 << arguments[0].getIntValue()) * coeff) + ";");
-            for (int test = 0; test < arguments[2].getIntValue(); test++)
+            csvFile.appendText(String((1 << arguments[0]) * coeff) + ";");
+            for (int test = 0; test < arguments[2]; test++)
             {
                 memcpy((void*)&nanos, (void*)(&results[coeff - 1][test]), 8);
                 csvFile.appendText(String(nanos) + ";");
@@ -174,6 +162,26 @@ private:
         createFiles();
         fillSpecsFile();
         fillCSVFile();
+    }
+
+    void checkArguments()
+    {
+
+        StringArray args = JUCEApplication::getCommandLineParameterArray();
+
+        if (args.size() < 3
+            || args[0].getIntValue() > args[1].getIntValue()
+            || args[0].getIntValue() < 0
+            || args[1].getIntValue() < 0
+            || (args[2].getIntValue() <= 0))
+        {
+            args = StringArray("8", "13", "20");
+        }
+
+        arguments[0] = args[0].getIntValue();
+        arguments[1] = args[1].getIntValue();
+        arguments[2] = args[2].getIntValue();
+
     }
     
 };
