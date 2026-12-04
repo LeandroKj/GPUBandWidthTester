@@ -129,7 +129,7 @@ void BandwidthComputer::executeTest()
     gl::glEndQuery(gl::GL_TIME_ELAPSED);
 
     //Scrittura del risultato su un array
-    unsigned long long* resPtr = &(results.getReference((currentCoeff - 1) * NUM_TESTS + currentIteration));
+    GLuint64* resPtr = &(results.getReference((currentCoeff - 1) * NUM_TESTS + currentIteration));
     gl::glGetQueryObjectui64v(timer, gl::GL_QUERY_RESULT, resPtr);
 
     currentIteration++;
@@ -145,7 +145,7 @@ void BandwidthComputer::createShader()
     trivialShader = gl::glCreateProgram();
     unsigned int sh = gl::glCreateShader(gl::GL_COMPUTE_SHADER);
 
-    char* src =
+    const std::string src =
         R"(
             #version 430 core
 
@@ -164,7 +164,9 @@ void BandwidthComputer::createShader()
             }
         )";
 
-    gl::glShaderSource(sh, 1, &src, nullptr);
+    const char* ptr = src.c_str();
+
+    gl::glShaderSource(sh, 1, &(ptr), nullptr);
     gl::glCompileShader(sh);
     gl::glAttachShader(trivialShader, sh);
     gl::glLinkProgram(trivialShader);

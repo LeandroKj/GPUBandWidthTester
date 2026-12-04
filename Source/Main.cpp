@@ -134,7 +134,7 @@ private:
     {
 
         auto* resObject = new DynamicObject();
-        Array<unsigned long long>& results = (cmp->results);
+        Array<GLuint64>& results = (cmp->results);
 
         for (int coeff = 1; coeff <= cmp->getNumBlocksizes(); coeff++)
         {

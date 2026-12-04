@@ -28,6 +28,7 @@
       <CONFIGURATIONS>
         <CONFIGURATION isDebug="1" name="Debug" targetName="GPUBandWidthTester"/>
         <CONFIGURATION isDebug="0" name="Release" targetName="GPUBandWidthTester"/>
+        <CONFIGURATION isDebug="0"/>
       </CONFIGURATIONS>
       <MODULEPATHS>
         <MODULEPATH id="juce_core" path="C:/ProgramData/JUCE/modules"/>

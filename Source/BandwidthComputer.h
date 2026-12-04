@@ -22,7 +22,7 @@ public:
 
     String vendor, renderer;
 
-    Array<unsigned long long> results;
+    Array<GLuint64> results;
     unsigned int getNumBlocksizes();
     bool running = true;
 
